@@ -18,7 +18,7 @@ Qwen / ...), và **Local LLM** (Ollama / LM Studio) — ngay bên trong **Antigr
 | 🌐 **Tab Proxy** | Thêm / sửa / xoá proxy, bật–tắt, **test live/die**, **test all**. Hỗ trợ nhiều dạng proxy (`http`, `https`, `socks4`, `socks5`, có hoặc không có user/pass). |
 | 🔁 **Xoay proxy & tự loại proxy chết** | Khi bật nhiều proxy, request sẽ **xoay vòng**. Proxy nào die sẽ **tự động bị tắt** và chuyển sang proxy kế tiếp — không rò rỉ IP thật. |
 | ▶️ **Nút Start gateway** | Bật gateway **ngay trong plugin**, không cần tự chạy file thực thi (`moonagy.exe`) bên ngoài. |
-| 🐧 **Hỗ trợ Linux** | Kèm binary dựng sẵn **amd64 + arm64** và script cài **1 lệnh**. |
+| 📦 **1 file zip cho cả PC + Linux** | Tải duy nhất **`MoonAGY.zip`**, kèm binary Windows + Linux (**amd64 + arm64**) và script cài **1 lệnh** cho từng hệ điều hành. |
 
 Phần mô tả gốc của dự án vẫn được giữ nguyên tại **[README-UPSTREAM.md](README-UPSTREAM.md)**.
 
@@ -59,30 +59,77 @@ Phần mô tả gốc của dự án vẫn được giữ nguyên tại **[READM
 
 ## Cài đặt
 
-### Windows — 1 lệnh
+Bản này gộp **cả Windows và Linux vào chung 1 file zip duy nhất: `MoonAGY.zip`**.
 
-```powershell
-cd <thư_mục_moonagy>
-powershell -ExecutionPolicy Bypass -File .\scripts\build-and-install.ps1
+### Bước 1 — Tải & giải nén
+
+Tải **`MoonAGY.zip`** ở mục **[Releases](../../releases)** rồi giải nén ra một thư mục, bạn sẽ được:
+
+```
+MoonAGY/
+├── install-windows.ps1     # script cài cho Windows
+├── install-linux.sh        # script cài cho Linux
+├── fix-plugin.ps1          # sửa plugin Antigravity khi bị lỗi (Windows)
+├── fix-plugin.sh           # sửa plugin Antigravity khi bị lỗi (Linux)
+├── HUONG-DAN-WINDOWS.md
+├── HUONG-DAN-LINUX.md
+├── NOTICE-DS-ZEUS.md
+├── bin/                    # binary dựng sẵn (Windows + Linux) + SHA256SUMS.txt
+└── source/                 # toàn bộ mã nguồn đã vá
 ```
 
-Script sẽ tự: build `moonagy.exe` vào `%LOCALAPPDATA%\moonagy\bin\`, thêm vào `PATH`, tạo file tự
-chạy khi khởi động, đồng bộ cấu hình Antigravity, đóng gói và cài tiện ích IDE.
+> Trong gói **đã có binary dựng sẵn** — **không cần cài Go** nếu chỉ dùng.
 
-Sau khi cài: vào Antigravity IDE nhấn **`Ctrl+Shift+P`** → **`Developer: Reload Window`** → **Enter**.
+### Bước 2 — Cài
 
-### Linux — dùng binary dựng sẵn
+**Windows** — mở PowerShell tại thư mục vừa giải nén:
 
-Tải file **`moonagy-linux-patched.zip`** ở mục **[Releases](../../releases)**, giải nén rồi chạy:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\MoonAGY\install-windows.ps1
+```
+
+**Linux** — mở Terminal tại thư mục vừa giải nén:
 
 ```bash
-cd moonagy-linux
-chmod +x install-linux.sh
+cd MoonAGY
+chmod +x install-linux.sh bin/moonagy-linux-*
 ./install-linux.sh
 ```
 
-Chi tiết đầy đủ (kiểm tra kiến trúc CPU, cài thủ công, gỡ cài đặt, xử lý lỗi) xem trong
-`HUONG-DAN-LINUX.md` ở trong gói zip.
+Script sẽ tự: cài binary vào `%LOCALAPPDATA%\moonagy\bin\` (Windows) / `~/.local/bin` (Linux),
+thêm vào `PATH`, tạo cơ chế tự chạy khi khởi động, đồng bộ cấu hình Antigravity và cài plugin
+**MoonAGY Studio**. Trên Windows, sau khi cài nhấn **`Ctrl+Shift+P`** → **`Developer: Reload Window`** → **Enter**.
+
+### Cài Go (chỉ khi bạn muốn tự build lại)
+
+**Không bắt buộc** — gói đã kèm binary. Nếu muốn build từ mã nguồn thì cần **Go 1.26+**:
+
+| Hệ điều hành | Cách cài Go |
+| :--- | :--- |
+| **Windows** | `winget install --id GoLang.Go -e` — hoặc tải MSI tại **https://go.dev/dl/** |
+| **Linux** | Tải bản `.tar.gz` tại **https://go.dev/dl/** và giải nén vào `/usr/local/go`, hoặc dùng `sudo apt install golang-go` / `sudo snap install go --classic` (nhớ kiểm tra đủ 1.26+) |
+
+Kiểm tra: `go version` → phải ra **`go1.26`** hoặc mới hơn.
+
+Chi tiết đầy đủ (kiểm tra kiến trúc CPU, cài thủ công, build lại, gỡ cài đặt, xử lý lỗi) xem trong
+`HUONG-DAN-WINDOWS.md` và `HUONG-DAN-LINUX.md` ở trong gói zip.
+
+### Nếu plugin Antigravity bị lỗi (request failed / mất file)
+
+Bản cài cũ từng xoá thư mục plugin trước khi chép, nên khi Antigravity đang mở có thể làm plugin bị trống.
+Trong thư mục `MoonAGY/` đã giải nén, chạy:
+
+```powershell
+# Windows
+powershell -ExecutionPolicy Bypass -File .\fix-plugin.ps1
+```
+
+```bash
+# Linux
+chmod +x fix-plugin.sh && ./fix-plugin.sh
+```
+
+Script chỉ **chép đè** file lên thư mục plugin, không bao giờ xoá, nên an toàn khi chạy lại. Xong thì **Reload Window** trong Antigravity.
 
 ---
 
@@ -131,7 +178,9 @@ Chi tiết đầy đủ (kiểm tra kiến trúc CPU, cài thủ công, gỡ cà
 - `gateway/` — Mã nguồn Go của local gateway (`./cmd/moonagy`), gồm cả **`internal/proxypool/`** (pool proxy) và **`plugin/sidecars/moonagy_studio/`** (panel có tab Proxy).
 - `ide-extension/` — Mã nguồn extension **MoonAGY** (`moonagy.moonagy-ide`) cho Antigravity IDE.
 - `docs/images/` — Ảnh chụp màn hình demo.
-- `scripts/build-and-install.ps1` — Script build & cài đặt (Windows).
+- `install-windows.ps1` — Script cài 1 lệnh cho Windows (dùng binary dựng sẵn trong gói).
+- `install-linux.sh` — Script cài 1 lệnh cho Linux (dùng binary dựng sẵn trong gói).
+- `scripts/build-and-install.ps1` — Script build từ mã nguồn & cài đặt (Windows).
 - `scripts/uninstall.ps1` — Script gỡ cài đặt (Windows).
 - `NOTICE-DS-ZEUS.md` — Ghi nguồn / attribution.
 
