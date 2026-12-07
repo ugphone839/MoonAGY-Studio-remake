@@ -1,75 +1,115 @@
-# MoonAGY
+# MoonAGY Studio — Bản make lại của DS_Zeus
 
-Giải pháp trọn gói (Local Gateway + Antigravity IDE Extension) do **moonio.vn** phát triển và tùy biến, giúp bạn chạy các model AI riêng (**ChatGPT Subscription**, **API Keys** như OpenRouter / OpenAI / Anthropic / DeepSeek / Qwen..., và **Local LLM** như Ollama / LM Studio) trực tiếp ngay bên trong **Antigravity IDE** trên Windows.
+> **Đây là bản make lại (rebuild) của DS_Zeus.**
+> - **Fork từ repo:** https://github.com/tatv-dev/MoonAGY.git
+> - **Liên hệ / Contact:** https://discord.gg/bwZ5H67KSv
+> - **Repo này:** https://github.com/ugphone839/MoonAGY-Studio-remake-
+
+Giải pháp trọn gói (**Local Gateway + tiện ích Antigravity IDE**) giúp bạn chạy các model AI
+riêng — **ChatGPT Subscription**, **API Keys** (OpenRouter / OpenAI / Anthropic / DeepSeek /
+Qwen / ...), và **Local LLM** (Ollama / LM Studio) — ngay bên trong **Antigravity IDE**.
+
+---
+
+## Điểm khác so với bản gốc
+
+| Thêm mới | Mô tả |
+| :--- | :--- |
+| 🌐 **Tab Proxy** | Thêm / sửa / xoá proxy, bật–tắt, **test live/die**, **test all**. Hỗ trợ nhiều dạng proxy (`http`, `https`, `socks4`, `socks5`, có hoặc không có user/pass). |
+| 🔁 **Xoay proxy & tự loại proxy chết** | Khi bật nhiều proxy, request sẽ **xoay vòng**. Proxy nào die sẽ **tự động bị tắt** và chuyển sang proxy kế tiếp — không rò rỉ IP thật. |
+| ▶️ **Nút Start gateway** | Bật gateway **ngay trong plugin**, không cần tự chạy file thực thi (`moonagy.exe`) bên ngoài. |
+| 🐧 **Hỗ trợ Linux** | Kèm binary dựng sẵn **amd64 + arm64** và script cài **1 lệnh**. |
+
+Phần mô tả gốc của dự án vẫn được giữ nguyên tại **[README-UPSTREAM.md](README-UPSTREAM.md)**.
 
 ---
 
 ## Demo giao diện
 
-| Bảng điều khiển MoonAGY trong Antigravity IDE | Danh sách Model hiển thị trong bộ chọn |
+| Bảng điều khiển MoonAGY trong Antigravity IDE | Danh sách Model trong bộ chọn |
 | :---: | :---: |
-| ![Bảng điều khiển MoonAGY](./docs/images/moonagy-panel.png) | ![Bộ chọn Model với các model từ MoonAGY](./docs/images/moonagy-model-picker.png) |
+| ![Bảng điều khiển MoonAGY](./docs/images/moonagy-panel.png) | ![Bộ chọn Model](./docs/images/moonagy-model-picker.png) |
 
 ---
 
 ## Tính năng nổi bật
 
-- **Tích hợp trực tiếp vào Antigravity IDE**: Có icon **MoonAGY** ngay trên thanh sidebar bên trái (Activity Bar) và nút trạng thái `MoonAGY: ON/OFF` ở góc dưới bên phải.
+- **Tích hợp trực tiếp vào Antigravity IDE**: icon **MoonAGY** ở sidebar trái (Activity Bar) và
+  nút trạng thái `MoonAGY: ON/OFF` ở góc dưới phải.
 - **Điều khiển Gateway 1 bấm**: `Start`, `Restart`, `Stop`, `Sync`, và `Restart Antigravity` ngay trong panel.
-- **Tự động nhận model trên Windows**: Gán 3 biến môi trường User (`CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`) trỏ về `http://127.0.0.1:24180`, giúp mở Antigravity bình thường là nhận model ngay.
-- **Tự động đồng bộ & làm mới**: Panel tự cập nhật trạng thái mỗi 5 giây khi đang mở; tự động lấy & đồng bộ model ngay sau khi đăng nhập ChatGPT OAuth xong.
-- **An toàn cục bộ**: Mọi lưu lượng đi qua `127.0.0.1:24180`; thông tin tài khoản và key lưu cục bộ trong `%APPDATA%\moonagy\config.json`, không can thiệp file gốc của Antigravity.
+- **Tab Proxy đầy đủ**: quản lý danh sách proxy, test live/die, xoay vòng khi bật nhiều proxy,
+  tự tắt proxy die.
+- **Tự động nhận model trên Windows**: gán 3 biến môi trường User (`CLOUD_CODE_URL`,
+  `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`) trỏ về `http://127.0.0.1:24180`.
+- **Tự động đồng bộ & làm mới**: panel cập nhật trạng thái mỗi 5 giây khi đang mở; tự lấy & sync
+  model ngay sau khi đăng nhập ChatGPT OAuth xong.
+- **An toàn cục bộ**: mọi lưu lượng đi qua `127.0.0.1:24180`; tài khoản và key lưu cục bộ trong
+  `%APPDATA%\moonagy\config.json`, không can thiệp file gốc của Antigravity.
 
 ---
 
 ## Yêu cầu hệ thống
 
-- **Windows 10 / 11** (64-bit)
-- **Go 1.26+** (để biên dịch `moonagy.exe`)
-- **Node.js** (để kiểm tra cú pháp extension khi đóng gói)
+- **Windows 10 / 11** (64-bit) hoặc **Linux** (amd64 / arm64)
+- **Go 1.26+** — *chỉ cần nếu bạn tự build lại* từ mã nguồn
+- **Node.js** — chỉ cần khi kiểm tra cú pháp extension
 - **Antigravity IDE**
 
 ---
 
-## Cài đặt nhanh (1 lệnh)
+## Cài đặt
 
-Mở PowerShell và chạy:
+### Windows — 1 lệnh
 
 ```powershell
 cd <thư_mục_moonagy>
 powershell -ExecutionPolicy Bypass -File .\scripts\build-and-install.ps1
 ```
 
-Script sẽ tự động:
-1. Biên dịch `moonagy.exe` từ `gateway/` vào `%LOCALAPPDATA%\moonagy\bin\moonagy.exe` và thêm vào User `PATH`.
-2. Tạo file tự chạy khi khởi động Windows (`Startup\moonagy.vbs`) và shortcut Start Menu (`MoonAGY Gateway`).
-3. Đồng bộ cấu hình tích hợp Antigravity (`moonagy sync-antigravity`).
-4. Đóng gói `ide-extension\moonagy-1.0.0.vsix` và cài extension `moonagy.moonagy-ide` vào Antigravity IDE.
+Script sẽ tự: build `moonagy.exe` vào `%LOCALAPPDATA%\moonagy\bin\`, thêm vào `PATH`, tạo file tự
+chạy khi khởi động, đồng bộ cấu hình Antigravity, đóng gói và cài tiện ích IDE.
 
-Sau khi cài xong, vào Antigravity IDE nhấn **`Ctrl+Shift+P`** → **`Developer: Reload Window`** → **Enter** để hiện icon **MoonAGY** ở sidebar bên trái.
+Sau khi cài: vào Antigravity IDE nhấn **`Ctrl+Shift+P`** → **`Developer: Reload Window`** → **Enter**.
+
+### Linux — dùng binary dựng sẵn
+
+Tải file **`moonagy-linux-patched.zip`** ở mục **[Releases](../../releases)**, giải nén rồi chạy:
+
+```bash
+cd moonagy-linux
+chmod +x install-linux.sh
+./install-linux.sh
+```
+
+Chi tiết đầy đủ (kiểm tra kiến trúc CPU, cài thủ công, gỡ cài đặt, xử lý lỗi) xem trong
+`HUONG-DAN-LINUX.md` ở trong gói zip.
 
 ---
 
 ## Hướng dẫn sử dụng
 
-### 1. Tab `Tổng quan`
-- Bấm **Start** để khởi chạy Gateway local (`127.0.0.1:24180`).
-- Bấm **Bật tự động** ở mục *Tự động nhận model (Windows Env)* để gán 3 biến môi trường User trên Windows.
-- Bấm **Restart Antigravity** để tải lại cửa sổ IDE (lần đầu bật Windows Env nên đóng hẳn Antigravity rồi mở lại 1 lần).
-- Mỗi khi vừa thêm tài khoản hoặc API key mới, bấm **Restart** để Gateway nạp danh sách model mới vào RAM.
+### Tab `Tổng quan`
+- Bấm **Start** để khởi chạy gateway local (`127.0.0.1:24180`).
+- Bấm **Bật tự động** ở mục *Tự động nhận model* để gán 3 biến môi trường User.
+- Bấm **Restart Antigravity** để tải lại cửa sổ IDE.
 
-### 2. Tab `Models`
+### Tab `Models`
 - Hiển thị toàn bộ provider và danh sách model đang chạy.
-- Tích chọn / bỏ chọn checkbox cạnh từng model để bật/tắt nhanh và tự động đồng bộ lại với Antigravity.
+- Tích / bỏ tích checkbox để bật–tắt và tự động đồng bộ lại với Antigravity.
 
-### Kết nối trong tab `Overview`
-- **ChatGPT Subscription (Free / Plus / Pro)**:
-  1. Bấm **Đăng nhập ChatGPT** → đăng nhập trên trình duyệt vừa mở.
-  2. MoonAGY tự theo dõi đăng nhập; khi hoàn tất sẽ tự kéo danh sách model (`gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-terra`, ...) và khởi động lại Gateway. (Hoặc bấm **Lấy & thêm models** bất cứ lúc nào.)
-- **Local LLM (Ollama / LM Studio / vLLM / llama.cpp)**:
-  - Bật sẵn server local rồi bấm **Quét & thêm Local LLM**.
-- **API Provider (OpenRouter, OpenAI, Anthropic, DeepSeek, Gemini, Qwen, ...)**:
-  - Chọn **Preset**, nhập **Model ID** và **API Key**, rồi bấm **Thêm & Sync**.
+### Tab `Connect`
+- **ChatGPT Subscription**: **Đăng nhập ChatGPT** → đăng nhập trên trình duyệt → kéo model về.
+- **Local LLM**: bật server local rồi bấm **Quét & thêm Local LLM**.
+- **API Provider**: chọn **Preset**, nhập **Model ID** + **API Key** → **Thêm & Sync**.
+
+### Tab `Proxy` *(mới)*
+1. Nhập proxy theo dạng `host:port` hoặc `scheme://user:pass@host:port`
+   (hỗ trợ `http`, `https`, `socks4`, `socks5`).
+2. Bấm **Thêm** để đưa vào danh sách.
+3. Bấm **Test** để kiểm tra live/die từng proxy, hoặc **Test all** để kiểm tra hàng loạt.
+4. **Bật** công tắc proxy để dùng khi gửi request.
+5. Bật **nhiều proxy** → hệ thống **xoay vòng**; proxy nào die sẽ **tự tắt** và chuyển sang cái kế tiếp.
+6. Sửa / xoá proxy bất cứ lúc nào trong danh sách.
 
 ---
 
@@ -86,27 +126,21 @@ Sau khi cài xong, vào Antigravity IDE nhấn **`Ctrl+Shift+P`** → **`Develop
 
 ---
 
-## Gỡ cài đặt hoàn toàn
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
-```
-
-Lệnh này sẽ dừng `moonagy.exe`, xóa cấu hình trong `%APPDATA%\moonagy`, gỡ extension `moonagy.moonagy-ide`, xóa Startup/Start Menu shortcut, dọn `PATH` và xóa 3 biến môi trường Windows.
-
----
-
 ## Cấu trúc thư mục
 
-- `gateway/` — Mã nguồn Go của local gateway (`./cmd/moonagy`).
+- `gateway/` — Mã nguồn Go của local gateway (`./cmd/moonagy`), gồm cả **`internal/proxypool/`** (pool proxy) và **`plugin/sidecars/moonagy_studio/`** (panel có tab Proxy).
 - `ide-extension/` — Mã nguồn extension **MoonAGY** (`moonagy.moonagy-ide`) cho Antigravity IDE.
-- `docs/images/` — Ảnh chụp màn hình demo giao diện.
-- `scripts/build-and-install.ps1` — Script build & cài đặt trọn gói.
-- `scripts/uninstall.ps1` — Script gỡ cài đặt sạch sẽ.
+- `docs/images/` — Ảnh chụp màn hình demo.
+- `scripts/build-and-install.ps1` — Script build & cài đặt (Windows).
+- `scripts/uninstall.ps1` — Script gỡ cài đặt (Windows).
+- `NOTICE-DS-ZEUS.md` — Ghi nguồn / attribution.
 
 ---
 
 ## Tác giả & Bản quyền
 
-- **Phát triển & tùy biến MoonAGY**: [moonio.vn](https://moonio.vn)
-- **Giấy phép**: [MIT](LICENSE)
+- **Bản make lại (rebuild):** **DS_Zeus** — fork từ https://github.com/tatv-dev/MoonAGY.git
+  (liên hệ Discord: https://discord.gg/bwZ5H67KSv)
+- **Dự án gốc:** phát triển & tùy biến bởi [moonio.vn](https://moonio.vn)
+- **Giấy phép:** [MIT](LICENSE) — toàn bộ bản quyền của tác giả gốc được giữ nguyên.
+- Binary trong mục Releases là bản **tự dựng**, **chưa ký số**, **không phải** bản phát hành chính thức của dự án gốc.
